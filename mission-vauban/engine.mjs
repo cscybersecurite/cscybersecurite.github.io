@@ -64,13 +64,16 @@ export function simulate(id,input=[]){
  else if(id===8&&has("patch")){add("blocked","web","Le correctif supprime précisément la faille exploitée.");outcome="blocked";}
  else{affected.push("web");add("damage","web","Le serveur vulnérable est compromis.");outcome=containWeb()?"contained":"spread";}break;
  case 9:
- add("attack","lan","Condition initiale : un intrus recherche des serveurs internes.");
- if(has("honey")){add("alert","honey","L’intrus visite le leurre isolé ; la connexion est enregistrée.");}
- else{add("pass","vlan99","L’intrus atteint un véritable serveur ; aucune compromission supplémentaire n’est supposée.");}
+ add("attack","lan","Un intrus est présent dans le réseau interne.");
+ add("attack","lan","Il recherche les serveurs de l’entreprise.");
+ if(has("honey")){add("info","honey","L’intrus se connecte au serveur leurre. Son activité est enregistrée.");}
+ else{add("pass","vlan99","L’intrus atteint un serveur de production.");}
  if(has("ids"))detect("lan");
- if(has("monitor")){add("alert","monitor",has("honey")?"Alerte du leurre reçue.":"Activité anormale détectée par une règle de supervision.");}
+ if(has("monitor")){add("alert","monitor",has("honey")?"L’accès au leurre déclenche une alerte transmise à l’administrateur.":"Une activité suspecte est détectée. L’administrateur est alerté.");}
  if(has("monitor")||has("ids")){actions.push("isolate");outcome="detected";}
- else outcome=has("honey")?"logged":"undetected";break;
+ else if(has("honey")){add("info","honey","Aucune alerte centralisée n’est transmise.");outcome="logged";}
+ else{add("info","lan","Aucune alerte n’est déclenchée.");outcome="undetected";}
+ break;
  case 10:
  add("attack","internet","Un botnet génère un trafic volumétrique vers le site Web.");
  if(has("ddos")){add("blocked","ddos","Le prestataire filtre le trafic en amont ; le site reste accessible.");outcome="available";}
