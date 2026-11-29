@@ -18,7 +18,7 @@ body{width:100%;margin:0;max-width:none;box-sizing:border-box;padding:0;color:#e
 <path id="attack-path" fill="none" stroke="none"/>
 <g id="pulses" opacity="0"><g opacity="0"><ellipse rx="17" ry="8" fill="#ff123c" filter="url(#bloom)"/><ellipse rx="10" ry="4.5" fill="#ff3656" filter="url(#glow)"/><ellipse rx="6" ry="2.2" fill="#fff1f3"/></g><g opacity="0"><ellipse rx="17" ry="8" fill="#ff123c" filter="url(#bloom)"/><ellipse rx="10" ry="4.5" fill="#ff3656" filter="url(#glow)"/><ellipse rx="6" ry="2.2" fill="#fff1f3"/></g><g opacity="0"><ellipse rx="17" ry="8" fill="#ff123c" filter="url(#bloom)"/><ellipse rx="10" ry="4.5" fill="#ff3656" filter="url(#glow)"/><ellipse rx="6" ry="2.2" fill="#fff1f3"/></g><g opacity="0"><ellipse rx="17" ry="8" fill="#ff123c" filter="url(#bloom)"/><ellipse rx="10" ry="4.5" fill="#ff3656" filter="url(#glow)"/><ellipse rx="6" ry="2.2" fill="#fff1f3"/></g><g opacity="0"><ellipse rx="17" ry="8" fill="#ff123c" filter="url(#bloom)"/><ellipse rx="10" ry="4.5" fill="#ff3656" filter="url(#glow)"/><ellipse rx="6" ry="2.2" fill="#fff1f3"/></g><g opacity="0"><ellipse rx="17" ry="8" fill="#ff123c" filter="url(#bloom)"/><ellipse rx="10" ry="4.5" fill="#ff3656" filter="url(#glow)"/><ellipse rx="6" ry="2.2" fill="#fff1f3"/></g><g opacity="0"><ellipse rx="17" ry="8" fill="#ff123c" filter="url(#bloom)"/><ellipse rx="10" ry="4.5" fill="#ff3656" filter="url(#glow)"/><ellipse rx="6" ry="2.2" fill="#fff1f3"/></g></g>
 <g id="impact" opacity="0" fill="none" stroke="#b5f9ff" stroke-width="4" filter="url(#glow)"><ellipse cx="515" cy="450" rx="12" ry="9"/><ellipse cx="515" cy="450" rx="23" ry="18"/><ellipse cx="515" cy="450" rx="34" ry="26"/></g><circle id="flash" r="25" fill="#fff" filter="url(#glow)" opacity="0"/>
-<g id="effect-label" opacity="0"><rect x="12" y="12" width="242" height="34" rx="6" fill="#081827" fill-opacity=".94" stroke="#6f9db7"/><text id="effect-text" x="133" y="34" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff"/></g></svg></div><p id="missing-image" hidden>Illustration en attente de transfert.</p><h2 id="title" hidden>Scénario</h2><div class="command-bar"><div class="tools"><button id="launch">Lancer l'attaque</button><button id="restore" hidden>Restaurer les données</button><button id="isolate" hidden>Isoler l'intrus</button></div><p id="status" role="status">En attente</p><span class="preview-version" title="Version graphique">V0.2.13</span></div><div class="results"><section class="panel journal"><h3>Journal des événements</h3><ol id="events"></ol></section><section class="panel consequences"><h3>Conséquences de l'attaque</h3><p id="affected"></p></section></div></main></div>
+<g id="effect-label" opacity="0"><rect x="12" y="12" width="242" height="34" rx="6" fill="#081827" fill-opacity=".94" stroke="#6f9db7"/><text id="effect-text" x="133" y="34" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff"/></g></svg></div><p id="missing-image" hidden>Illustration en attente de transfert.</p><h2 id="title" hidden>Scénario</h2><div class="command-bar"><div class="tools"><button id="launch">Lancer l'attaque</button><button id="restore" hidden>Restaurer les données</button><button id="isolate" hidden>Isoler l'intrus</button></div><p id="status" role="status">En attente</p><span class="preview-version" title="Version graphique">V0.2.14</span></div><div class="results"><section class="panel journal"><h3>Journal des événements</h3><ol id="events"></ol></section><section class="panel consequences"><h3>Conséquences de l'attaque</h3><p id="affected"></p></section></div></main></div>
 <script type="module">
 import {simulate,respond,normalize,protections,scenarios,dependencies} from "./engine.mjs";
 import {runTests} from "./tests.mjs";
@@ -170,5 +170,31 @@ function animateFifth(){
  $("effect-text").textContent=mfa?"AUTHENTIFICATION REFUSÉE":"ACCÈS VPN USURPÉ";$("effect-text").setAttribute("fill",block?"#9cf5ff":"#ffb0ba");$("effect-label").setAttribute("opacity","1");$("launch").disabled=false;render();}
  requestAnimationFrame(frame);
 }
-$("launch").onclick=()=>{result=simulate(id,active);if(id===1)animateFirst();else if(id===2)animateSecond();else if(id===3)animateThird();else if(id===4)animateFourth();else if(id===5)animateFifth();else{clearEffects();render()}};$("restore").onclick=()=>{result=respond(result,"restore");render()};$("isolate").onclick=()=>{result=respond(result,"isolate");render()};$("all").onclick=()=>{active=protections.map(p=>p[0]);sync();reset()};$("none").onclick=()=>{active=[];sync();reset()};sync();reset();
+function animateSixth(){
+ const token=++animationToken,path=$("attack-path"),pulses=$("pulses"),flash=$("flash"),impact=$("virus-impact");
+ const block=result.events.find(e=>e.level==="blocked"),disclosed=result.affected.includes("confidentiality");
+ const rights=block?.node==="rights";
+ clearEffects();$("launch").disabled=true;$("status").textContent="Attaque en cours…";$("events").replaceChildren();$("affected").textContent="";$("restore").hidden=$("isolate").hidden=true;
+ const append=e=>{const li=document.createElement("li");li.className=e.level;li.textContent=e.message;$("events").append(li)};
+ append(result.events[0]);
+ const route="M 326 239 L 397 260 L 466 269 L 516 316";
+ const d=rights?route+" L 516 302":route+" L 516 302 L 516 237";
+ path.setAttribute("d",d);
+ const packets=[...pulses.children],len=path.getTotalLength(),spacing=24,travel=len+(packets.length-1)*spacing,reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,duration=reduced?0:2800,impactDuration=reduced?0:1000,start=performance.now(),end=path.getPointAtLength(len);
+ packets.forEach(c=>c.setAttribute("opacity","0"));pulses.setAttribute("opacity","1");flash.setAttribute("cx",end.x);flash.setAttribute("cy",end.y);impact.setAttribute("transform",`translate(${end.x} ${end.y})`);
+ let passShown=false;
+ function frame(now){if(token!==animationToken)return;
+ const elapsed=now-start,p=duration?Math.min(1,elapsed/duration):1;
+ if(!passShown&&p>=.3){passShown=true;result.events.filter(e=>e.level==="pass"&&e.node!=="vlan20").forEach(append);}
+ packets.forEach((c,i)=>{const q=p*travel-i*spacing;if(q<0||q>=len){c.setAttribute("opacity","0");return;}const pt=path.getPointAtLength(q),ahead=path.getPointAtLength(Math.min(len,q+1)),angle=Math.atan2(ahead.y-pt.y,ahead.x-pt.x)*180/Math.PI;c.setAttribute("transform",`translate(${pt.x} ${pt.y}) rotate(${angle})`);c.setAttribute("opacity","1")});
+ if(p<1){requestAnimationFrame(frame);return;}
+ pulses.setAttribute("opacity","0");const t=impactDuration?Math.min(1,Math.max(0,(elapsed-duration)/impactDuration)):1;
+ flash.setAttribute("fill",block?"#c6faff":"#ffb3ba");flash.setAttribute("r",String(10+24*t));flash.setAttribute("opacity",String(Math.max(0,1-t*3)*.9));
+ if(block){impact.setAttribute("opacity",String(Math.max(.35,1-t*.65)));[...impact.children].forEach((e,i)=>{e.setAttribute("rx",8+i*7+t*12);e.setAttribute("ry",6+i*5+t*9)});}
+ if(disclosed)$("target-glow").setAttribute("opacity",String(Math.min(1,.35+t*.9)));
+ if(t<1){requestAnimationFrame(frame);return;}
+ $("effect-text").textContent=rights?"LECTURE REFUSÉE":"DONNÉES EXPOSÉES";$("effect-text").setAttribute("fill",block?"#9cf5ff":"#ffb0ba");$("effect-label").setAttribute("opacity","1");$("launch").disabled=false;render();}
+ requestAnimationFrame(frame);
+}
+$("launch").onclick=()=>{result=simulate(id,active);if(id===1)animateFirst();else if(id===2)animateSecond();else if(id===3)animateThird();else if(id===4)animateFourth();else if(id===5)animateFifth();else if(id===6)animateSixth();else{clearEffects();render()}};$("restore").onclick=()=>{result=respond(result,"restore");render()};$("isolate").onclick=()=>{result=respond(result,"isolate");render()};$("all").onclick=()=>{active=protections.map(p=>p[0]);sync();reset()};$("none").onclick=()=>{active=[];sync();reset()};sync();reset();
 </script></html>
