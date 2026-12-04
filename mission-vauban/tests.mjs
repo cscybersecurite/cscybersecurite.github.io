@@ -17,5 +17,10 @@ export function runTests(){
  assert(normalize(["internal","filter","isolated"]).length===0,"Dépendances");
  const all=protections.map(p=>p[0]);assert(all.length===17&&scenarios.length===11,"Inventaire");
  const full=["blocked","contained","blocked","contained","blocked","blocked","recoverable","blocked","detected","available","blocked"];full.forEach((out,i)=>test(i+1,all,out));
+ const initial=normalize(all.filter(k=>k!=="ddos"));
+ assert(initial.length===16&&!initial.includes("ddos"),"Configuration initiale : 16 protections");
+ test(10,initial,"unavailable");
+ assert(simulate(10,initial).affected.includes("availability"),"DDoS initial : site inaccessible");
+ test(10,[...initial,"ddos"],"available");
  return count;
 }
